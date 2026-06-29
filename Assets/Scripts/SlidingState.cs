@@ -1,0 +1,52 @@
+using UnityEngine;
+
+public class SlidingState : PlayerBaseState
+{
+    public SlidingState(PlayerController player): base(player) {}
+    void Start()
+    {
+
+    }
+
+    public override void Enter()
+    {
+        // Initialise it to this at the start
+        _player.slideTimer = 0;
+    }
+
+    public override void Update()
+    {
+        // Transition upon jumping
+        if (_player.isJumping) 
+        {
+            _player.TransitionTo(new JumpState(_player));
+            return;
+        }
+
+    }
+
+    public override void FixedUpdate()
+    {
+        // The animation curve that I will control in unity.
+        _player.slideTimer += Time.deltaTime;
+        float normalisedTime = (_player.slideTimer / _player.maxSlideTime);
+        float curveMultiplier = _player.slidingAnimationCurve.Evaluate(normalisedTime);
+        Vector3 force = _player.transform.forward;
+        force *= _player.slideMagnitude * curveMultiplier;
+        _player.rigidBody.linearVelocity = force;
+
+
+        if (normalisedTime >= 1 && _player.isGrounded)
+        {
+            if (_player.isJumping) { _player.TransitionTo(new JumpState(_player)); }
+            else if (_player.isMoving) { _player.TransitionTo(new MoveState(_player)); }
+        }
+        
+        
+    }
+
+    public override void Exit()
+    {
+        _player.slideTimer = 0;
+    }
+}
