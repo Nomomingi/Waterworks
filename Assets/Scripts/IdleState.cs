@@ -6,7 +6,7 @@ public class IdleState : PlayerBaseState
 
     public override void Enter()
     {
-        // Nothing to setup
+        _player.SetGravity(_player.ordinaryGravity);
     }
 
     public override void Update()
@@ -20,7 +20,13 @@ public class IdleState : PlayerBaseState
     {
        // _player.rigidBody.linearVelocity = Vector3.Lerp(_player.rigidBody.linearVelocity, Vector3.zero, _player.idleSlowAmount * Time.deltaTime);
        // ^^^ This is my sordid attempt to modify the player's velocity to 0 when entering the state.
+
+        Quaternion rotation = Quaternion.LookRotation(_player.cameraObject.gameObject.transform.forward);        
+        _player.headRigidBody.rotation = Quaternion.Slerp(_player.headRigidBody.transform.rotation, rotation, _player.bodyRotationSpeed * Time.deltaTime);
     }
 
-    public override void Exit() { }
+    public override void Exit()
+    {
+        _player.SetGravity(_player.ordinaryGravity);
+    }
 }

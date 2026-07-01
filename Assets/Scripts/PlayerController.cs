@@ -1,4 +1,5 @@
 using System;
+using Unity.Collections;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -7,6 +8,8 @@ public class PlayerController : MonoBehaviour
 {
     [Header("References")]
     [NonSerialized] public Rigidbody rigidBody;
+    public GameObject head;
+    [NonSerialized] public Rigidbody headRigidBody;
     public GameObject cameraObject;
     [NonSerialized] public ConstantForce playerConstantForce;
 
@@ -21,6 +24,31 @@ public class PlayerController : MonoBehaviour
     public float maxSlideTime = 1;
     public float idleSlowAmount = 5;
     public AnimationCurve slidingAnimationCurve;
+    private Vector3 headOriginalRotation; // Not that big of a deal, we can modify it a bit more tomorrow.
+    public Vector3 headPosition;
+    public float throwDistance = 5f;
+    public float throwHeight = 4f;
+    public Vector3 throwGravity = new Vector3(0, -10, 0);
+    public AnimationCurve throwAnimationCurve;
+    public float throwTimer = 0f;
+    public float maxThrowTime = 1;
+
+    [Space]
+    [Header("Gravity")]
+    public Vector3 playerGravity = new Vector3(0, -1, 0);
+    public float ordinaryGravity = 10f;
+    public float jumpAscentGravity = 30f;
+    public float jumpDescentGravity = 60f;
+    public float jumpDescentLerp = 10f;
+
+
+
+    [Header("New head variables")]
+    public GameObject newHead;
+    public Rigidbody newHeadRigidBody;
+    public Collider newHeadCollider;
+    public ConstantForce newHeadConstantForce;
+
 
     [Space]
     [Header("Input Stuff")]
@@ -46,8 +74,11 @@ public class PlayerController : MonoBehaviour
     private void Awake()
     {
         rigidBody = GetComponent<Rigidbody>();
+        headRigidBody = head.GetComponent<Rigidbody>();
         playerConstantForce = GetComponent<ConstantForce>();
         rigidBody.useGravity = false; // Gravity to be handled in states, not here.
+
+        // Input actions
         moveAction = InputSystem.actions.FindAction("Move");
         jumpAction = InputSystem.actions.FindAction("Jump");
         slidingAction = InputSystem.actions.FindAction("Sprint");
@@ -76,10 +107,17 @@ public class PlayerController : MonoBehaviour
         isJumping = jumpAction.WasPressedThisFrame();
         isSliding = slidingAction.WasPressedThisFrame();
         isAiming = aimAction.IsPressed();
-        isThrowing = throwAction.IsPressed();
+        isThrowing = throwAction.WasPressedThisFrame();
 
         Vector2 moveVector = moveAction.ReadValue<Vector2>();
         inputDirection = new Vector3(moveVector.x, 0, moveVector.y);
+
+        // So that the head follows the body for the most part
+        float offset = 0.8f;
+        headPosition = new Vector3(transform.position.x, transform.position.y + offset, transform.position.z);
+        headRigidBody.position = headPosition;
+
+        Debug.LogError(headRigidBody.position);
 
         // Delegate the rest to the current state
         _currentState?.Update();
@@ -90,6 +128,15 @@ public class PlayerController : MonoBehaviour
         // All physics must go through the current state
         _currentState?.FixedUpdate();
     }
+
+    // Sets the player's gravity to a specific amount, through the player constant force.
+    public void SetGravity(float amount)
+    {
+        playerConstantForce.force = playerGravity * amount;
+    }
+
+    // Get the lienar velocity of the player
+    public Vector3 GetLinearVelocity() { return rigidBody.linearVelocity; }
 
     // Collision events remain here because they are global
     private void OnCollisionEnter(Collision collision)

@@ -3,14 +3,10 @@ using UnityEngine;
 public class MoveState : PlayerBaseState
 {
     public MoveState(PlayerController player): base(player) {}
-    void Start()
-    {
-        
-    }
 
     public override void Enter()
     {
-        
+        _player.SetGravity(_player.ordinaryGravity);
     }
 
     public override void Update()
@@ -18,6 +14,7 @@ public class MoveState : PlayerBaseState
 
         if (_player.isGrounded) {
             if (_player.isJumping) { _player.TransitionTo(new JumpState(_player)); }
+            if (_player.isAiming) { _player.TransitionTo(new AimState(_player)); }
             if (_player.isSliding) { _player.TransitionTo(new SlidingState(_player)); }
         }
     }
@@ -51,5 +48,8 @@ public class MoveState : PlayerBaseState
         }
     }
 
-    public override void Exit() {}
+    public override void Exit()
+    {
+        _player.SetGravity(_player.ordinaryGravity);
+    }
 }

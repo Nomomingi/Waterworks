@@ -12,11 +12,7 @@ public class JumpState : PlayerBaseState
         force *= _player.jumpForce;
         _player.rigidBody.AddForce(force, ForceMode.Impulse);
         _player.isGrounded = false;
-    }
-
-    void Start()
-    {
-        
+        _player.SetGravity(_player.ordinaryGravity);
     }
 
     public override void Update()
@@ -27,6 +23,10 @@ public class JumpState : PlayerBaseState
                 _player.TransitionTo(new MoveState(_player));
             else
                 _player.TransitionTo(new IdleState(_player));
+        } else
+        {
+            if (_player.isMoving) { _player.TransitionTo(new JumpMoveState(_player)); }
+            else { _player.TransitionTo(new JumpMoveState(_player)); } // This is really funny, change it at once
         }
     }
 
@@ -34,5 +34,8 @@ public class JumpState : PlayerBaseState
     {
     }
 
-    public override void Exit() {}
+    public override void Exit()
+    {
+        _player.SetGravity(_player.ordinaryGravity);
+    }
 }
