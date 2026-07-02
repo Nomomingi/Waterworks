@@ -11,13 +11,13 @@ public class JumpState : PlayerBaseState
         Vector3 force = _player.transform.up;
         force *= _player.jumpForce;
         _player.rigidBody.AddForce(force, ForceMode.Impulse);
-        _player.isGrounded = false;
+        _player.isInWater = false;
         _player.SetGravity(_player.ordinaryGravity);
     }
 
     public override void Update()
     {
-        if (_player.isGrounded)
+        if (_player.isInWater)
         {
             if (_player.isMoving)
                 _player.TransitionTo(new MoveState(_player));

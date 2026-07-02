@@ -47,13 +47,16 @@ public class AimState : PlayerBaseState
 
             if (moveDirection != Vector3.zero) 
             {
+                // There's a stupid offset that Unity applies to the Blender models so the offset is here to mitigate that.
                 Quaternion rotation = Quaternion.LookRotation(_player.cameraObject.gameObject.transform.forward);
-                _player.headRigidBody.rotation = Quaternion.Slerp(_player.headRigidBody.transform.rotation, rotation, _player.bodyRotationSpeed * Time.deltaTime);
+                Quaternion offset = Quaternion.Euler(-90f, 0f, 0f); // 
+                _player.head.gameObject.transform.rotation = Quaternion.Slerp(_player.head.gameObject.transform.rotation, rotation * offset, _player.bodyRotationSpeed * Time.deltaTime);
             }
         } else
         {
             Quaternion rotation = Quaternion.LookRotation(_player.cameraObject.gameObject.transform.forward);
-            _player.headRigidBody.rotation = Quaternion.Slerp(_player.headRigidBody.transform.rotation, rotation, _player.bodyRotationSpeed * Time.deltaTime);
+            Quaternion offset = Quaternion.Euler(-90f, 0f, 0f);
+            _player.head.gameObject.transform.rotation = Quaternion.Slerp(_player.head.gameObject.transform.rotation, rotation * offset, _player.bodyRotationSpeed * Time.deltaTime);
         }
     }
 

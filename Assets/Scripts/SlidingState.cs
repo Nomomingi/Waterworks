@@ -30,7 +30,7 @@ public class SlidingState : PlayerBaseState
         _player.rigidBody.linearVelocity = force;
 
 
-        if (normalisedTime >= 1 && _player.isGrounded)
+        if (normalisedTime >= 1 && _player.isInWater)
         {
             if (_player.isJumping) { _player.TransitionTo(new JumpState(_player)); }
             else if (_player.isMoving) { _player.TransitionTo(new MoveState(_player)); }

@@ -5,6 +5,8 @@ TagManager:
   serializedVersion: 3
   tags:
   - Ground
+  - Water
+  - Big Water
   layers:
   - Default
   - TransparentFX

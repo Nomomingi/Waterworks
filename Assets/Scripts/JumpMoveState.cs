@@ -23,7 +23,7 @@ public class JumpMoveState : PlayerBaseState
 
         // Coyote time
 
-        if (_player.isGrounded) {
+        if (_player.isInWater) {
             if (_player.isMoving)
                 _player.TransitionTo(new MoveState(_player));
             else
