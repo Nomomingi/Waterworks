@@ -47,15 +47,15 @@ public class PlayerController : MonoBehaviour
 
     [Header("New head variables")]
     public GameObject newHead;
+    public HeadEnvironmentDetection headEnvironmentDetectionScript;
+    public HeadDetector headDetector; 
     public Rigidbody newHeadRigidBody;
     public Collider newHeadCollider;
     public ConstantForce newHeadConstantForce;
-    public Boolean isRayCastHitting;
-    public float sphereRadius = 3.0f;
-    public float maxDistance = 10f;
-    public float climableDistance = 2.0f;
-    public LayerMask hitLayers;
-    public RaycastHit hitInfo;
+    public float disableTimer = 0;
+    public float maxDisabledTime = 0.5f;
+    public PhysicsMaterial headPhysicsMaterial;
+    public GameObject cameraPivot;
 
     [Space]
     [Header("Death State")]
@@ -72,7 +72,7 @@ public class PlayerController : MonoBehaviour
     public Boolean isJumping;
     public Boolean isSliding;
     public Boolean isAiming;
-    public Boolean isThrowing;
+    public Boolean isThrowing = false;
     public Boolean isInWater = true;
     public Boolean isDead = true;
     public Boolean isGrounded = true;
@@ -94,6 +94,7 @@ public class PlayerController : MonoBehaviour
         playerConstantForce = GetComponent<ConstantForce>();
         capsuleCollider = GetComponent<CapsuleCollider>();
         audioSource = GetComponent<AudioSource>();
+        headEnvironmentDetectionScript = GetComponent<HeadEnvironmentDetection>();
         rigidBody.useGravity = false; // Gravity to be handled in states, not here.
 
         // Input actions
@@ -137,6 +138,8 @@ public class PlayerController : MonoBehaviour
             rigidBody.AddForce(transform.up , ForceMode.Impulse);
 
         }
+        
+
         // So that the head follows the body for the most part
         
 
@@ -199,6 +202,32 @@ public class PlayerController : MonoBehaviour
             bigWater = false;
         }
     } 
+
+    /* void OnDrawGizmosSelected()
+    {
+        // To see the raycast in the engine
+        Gizmos.color = Color.red;
+
+        if (newHead) {
+            Debug.Log("Poop");
+            Vector3 origin = newHead.transform.position;
+            Vector3 direction = newHead.transform.forward;
+            Vector3 endPos = origin + direction * maxDistance;
+
+            // Start and end spheres of the sweep
+            Gizmos.DrawWireSphere(origin, sphereRadius);
+            Gizmos.DrawWireSphere(endPos, sphereRadius);
+
+            // Connect them so you can see the cylinder "tunnel"
+            Vector3 right = newHead.transform.right * sphereRadius;
+            Vector3 up = newHead.transform.up * sphereRadius;
+
+            Gizmos.DrawLine(origin + right, endPos + right);
+            Gizmos.DrawLine(origin - right, endPos - right);
+            Gizmos.DrawLine(origin + up, endPos + up);
+            Gizmos.DrawLine(origin - up, endPos - up);
+        }
+    } */
     
 
 }
