@@ -9,9 +9,11 @@ public class ThrowState : PlayerBaseState
 
     public override void Enter()
     {
+        GameObject.Destroy(_player.newHead); // Want to make sure that there is no data carried over
         _player.newHead = GameObject.Instantiate(_player.head, _player.cameraPivot.transform.position, _player.head.gameObject.transform.rotation);
         _player.headEnvironmentDetectionScript.newHead = _player.newHead; // Oh my word I hate this line so much.
-        _player.newHead.GetOrAddComponent<HeadDetector>();
+       _player.headDetector = _player.newHead.GetOrAddComponent<HeadDetector>();
+
 
         //Make instances: rigidbody, collider, constant force
         _player.newHeadRigidBody = _player.newHead.GetOrAddComponent<Rigidbody>();
@@ -23,7 +25,11 @@ public class ThrowState : PlayerBaseState
         _player.newHeadRigidBody.collisionDetectionMode = CollisionDetectionMode.Continuous;
         _player.newHeadCollider.isTrigger = false;
         _player.newHeadCollider.enabled = true;
-        _player.newHeadCollider.material = _player.headPhysicsMaterial;
+        _player.newHeadCollider.sharedMaterial = _player.headPhysicsMaterial;
+        _player.DisableActions();
+
+        // Make the cinemachine target the head
+        // Disable all movement
 
         Physics.IgnoreCollision(_player.newHeadCollider, _player.capsuleCollider);
         _player.newHeadConstantForce.force = _player.throwGravity;
@@ -32,24 +38,18 @@ public class ThrowState : PlayerBaseState
 
     public override void Update()
     {
-        _player.disableTimer += Time.deltaTime;
+        /*_player.disableTimer += Time.deltaTime;  // disable timeer will be useful later, when the playuer throws their head into the void.
         if (_player.disableTimer >= _player.maxDisabledTime)
         {
             _player.newHeadCollider.enabled = true;
-        }
+        }*/
     }
 
     public override void FixedUpdate()
     {
-        Vector3 force = (_player.cameraObject.transform.forward * _player.throwDistance) + (_player.cameraObject.transform.up * _player.throwHeight);
+        Vector3 force = (_player.cameraObject.transform.forward * _player.throwDistance) + (_player.cameraObject.transform.up * _player.throwHeight) ;
         _player.newHeadRigidBody.linearVelocity = force;
-
-        if (_player.disableTimer >= _player.maxDisabledTime)
-        {
-            if (_player.isJumping) { _player.TransitionTo(new JumpState(_player)); }
-            else if (_player.isMoving) { _player.TransitionTo(new MoveState(_player)); }
-            else { _player.TransitionTo(new IdleState(_player)); }
-        }
+        _player.TransitionTo(new ThrownState(_player));
     }
 
 

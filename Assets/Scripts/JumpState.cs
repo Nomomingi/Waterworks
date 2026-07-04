@@ -8,6 +8,7 @@ public class JumpState : PlayerBaseState
 
     public override void Enter()
     {
+        _player.jumpCount --;
         Vector3 force = _player.transform.up;
         force *= _player.jumpForce;
         _player.rigidBody.AddForce(force, ForceMode.Impulse);
@@ -17,17 +18,7 @@ public class JumpState : PlayerBaseState
 
     public override void Update()
     {
-        if (_player.isInWater)
-        {
-            if (_player.isMoving)
-                _player.TransitionTo(new MoveState(_player));
-            else
-                _player.TransitionTo(new IdleState(_player));
-        } else
-        {
-            if (_player.isMoving) { _player.TransitionTo(new JumpMoveState(_player)); }
-            else { _player.TransitionTo(new JumpMoveState(_player)); } // This is really funny, change it at once
-        }
+        _player.TransitionTo(new JumpMoveState(_player)); 
     }
 
     public override void FixedUpdate()

@@ -1,4 +1,5 @@
 using System;
+using Unity.Cinemachine;
 using Unity.Collections;
 using Unity.VisualScripting;
 using UnityEngine;
@@ -14,7 +15,8 @@ public class PlayerController : MonoBehaviour
     public GameObject cameraObject;
     [NonSerialized] public ConstantForce playerConstantForce;
     [NonSerialized] public CapsuleCollider capsuleCollider;
-    private AudioSource audioSource;
+    public CinemachineCamera cinemachineCamera; // For targetting in the throwstate
+    public AudioSource audioSource;
 
     [Header("Movement")]
     [Space]
@@ -36,6 +38,7 @@ public class PlayerController : MonoBehaviour
     public AnimationCurve throwAnimationCurve;
     public float throwTimer = 0f;
     public float maxThrowTime = 1;
+    public float jumpCount = 1;
 
     [Space]
     [Header("Gravity")]
@@ -45,7 +48,9 @@ public class PlayerController : MonoBehaviour
     public float jumpDescentGravity = 60f;
     public float jumpDescentLerp = 10f;
 
+    [Space]
     [Header("New head variables")]
+    public Boolean newHeadDebug = true;
     public GameObject newHead;
     public HeadEnvironmentDetection headEnvironmentDetectionScript;
     public HeadDetector headDetector; 
@@ -56,6 +61,16 @@ public class PlayerController : MonoBehaviour
     public float maxDisabledTime = 0.5f;
     public PhysicsMaterial headPhysicsMaterial;
     public GameObject cameraPivot;
+    public CinemachineController cinemachineControllerScript;
+
+    [Space]
+    [Header("Slow down time")]
+    public float ordinaryScale = 1;
+    public float slowScale = 0.2f;
+    public float scaleLerp = 10;
+    public float fixedDeltaTime = 0.2f;
+    public float mouseScrollMultiplier = 3.0f;
+    public float origMouseSpeedX, origMouseSpeedY;
 
     [Space]
     [Header("Death State")]
@@ -93,9 +108,13 @@ public class PlayerController : MonoBehaviour
         headRigidBody = head.GetComponent<Rigidbody>();
         playerConstantForce = GetComponent<ConstantForce>();
         capsuleCollider = GetComponent<CapsuleCollider>();
-        audioSource = GetComponent<AudioSource>();
+        
         headEnvironmentDetectionScript = GetComponent<HeadEnvironmentDetection>();
+        cinemachineControllerScript = cameraObject.GetComponent<CinemachineController>();
+        cinemachineCamera = cameraObject.GetComponent<CinemachineCamera>();
         rigidBody.useGravity = false; // Gravity to be handled in states, not here.
+        origMouseSpeedX = cinemachineControllerScript.cameraSpeedX;
+        origMouseSpeedY = cinemachineControllerScript.cameraSpeedY;
 
         // Input actions
         moveAction = InputSystem.actions.FindAction("Move");
@@ -103,6 +122,8 @@ public class PlayerController : MonoBehaviour
         slidingAction = InputSystem.actions.FindAction("Sprint");
         aimAction = InputSystem.actions.FindAction("RightClick");
         throwAction = InputSystem.actions.FindAction("Attack");
+
+        EnableActions();
     }
 
     private void Start()
@@ -136,7 +157,6 @@ public class PlayerController : MonoBehaviour
         if (bigWater)
         {
             rigidBody.AddForce(transform.up , ForceMode.Impulse);
-
         }
         
 
@@ -183,6 +203,7 @@ public class PlayerController : MonoBehaviour
         if (other.gameObject.CompareTag("Water"))
         {
             isInWater = true;
+            jumpCount = 1;
         } else
         if (other.gameObject.CompareTag("Big Water"))
         {
@@ -202,6 +223,26 @@ public class PlayerController : MonoBehaviour
             bigWater = false;
         }
     } 
+
+    // Disables all the input actions.
+    public void DisableActions ()
+    {
+        moveAction.Disable(); 
+        jumpAction.Disable(); 
+        slidingAction.Disable(); 
+        aimAction.Disable(); 
+        throwAction.Disable(); 
+    }
+
+    // Enables all the input Actions.
+    public void EnableActions ()
+    {
+        moveAction.Enable(); 
+        jumpAction.Enable(); 
+        slidingAction.Enable(); 
+        aimAction.Enable(); 
+        throwAction.Enable(); 
+    }
 
     /* void OnDrawGizmosSelected()
     {

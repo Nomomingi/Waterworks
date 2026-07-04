@@ -14,7 +14,7 @@ public class SlidingState : PlayerBaseState
     public override void Update()
     {
         // Transition upon jumping
-        if (_player.isJumping) {_player.TransitionTo(new JumpState(_player)); }
+        if (_player.isJumping  && _player.jumpCount > 0) {_player.TransitionTo(new JumpState(_player)); }
         else if (_player.isAiming) {_player.TransitionTo(new AimState(_player)); }
 
     }
@@ -32,7 +32,7 @@ public class SlidingState : PlayerBaseState
 
         if (normalisedTime >= 1 && _player.isInWater)
         {
-            if (_player.isJumping) { _player.TransitionTo(new JumpState(_player)); }
+            if (_player.isJumping  && _player.jumpCount > 0) { _player.TransitionTo(new JumpState(_player)); }
             else if (_player.isMoving) { _player.TransitionTo(new MoveState(_player)); }
         }
         

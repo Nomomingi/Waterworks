@@ -13,7 +13,7 @@ public class MoveState : PlayerBaseState
     {
 
         if (_player.isInWater) {
-            if (_player.isJumping) { _player.TransitionTo(new JumpState(_player)); }
+            if (_player.isJumping  && _player.jumpCount > 0) { _player.TransitionTo(new JumpState(_player)); }
             if (_player.isAiming) { _player.TransitionTo(new AimState(_player)); }
             if (_player.isSliding) { _player.TransitionTo(new SlidingState(_player)); }
         }

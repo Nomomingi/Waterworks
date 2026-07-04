@@ -1,4 +1,6 @@
+using System;
 using UnityEngine;
+using UnityEngine.InputSystem.Interactions;
 
 public class AimState : PlayerBaseState
 {
@@ -9,16 +11,21 @@ public class AimState : PlayerBaseState
     public override void Enter()
     {
         _player.SetGravity(_player.ordinaryGravity);
+        
     }
 
     public override void Update()
     {
+        if (!(_player.isGrounded && _player.isInWater)) { ControlTime(true); } // In other words, you are midair 
+        else { ControlTime(false); }
+
         if (!_player.isAiming)
         {
             if (_player.isMoving) { _player.TransitionTo(new MoveState(_player)); }
             else if (_player.isThrowing) { _player.TransitionTo(new ThrowState(_player)); }
             else { _player.TransitionTo(new IdleState(_player)); }
         } 
+        else if (_player.isJumping && _player.jumpCount > 0) { _player.TransitionTo(new JumpState(_player)); }
         else if (_player.isThrowing) { _player.TransitionTo(new ThrowState(_player)); }
     }
 
@@ -69,8 +76,28 @@ public class AimState : PlayerBaseState
         }
     }
 
+    // Slows/Speesd the gamespeed to a crawl to make it easier for shots to happen when the player is in the air.
+    void ControlTime(Boolean isSlowingDown)
+    {
+        if (isSlowingDown)
+        {
+            Time.timeScale = Mathf.Lerp(Time.timeScale, _player.slowScale, _player.scaleLerp * Time.deltaTime);
+            Time.fixedDeltaTime =  _player.fixedDeltaTime * Time.timeScale;
+            _player.cinemachineControllerScript.cameraSpeedX = _player.origMouseSpeedX * _player.mouseScrollMultiplier;
+            _player.cinemachineControllerScript.cameraSpeedY = _player.origMouseSpeedY * _player.mouseScrollMultiplier;
+        } else
+        {
+            Time.timeScale = _player.ordinaryScale;
+            Time.fixedDeltaTime = _player.fixedDeltaTime;
+            _player.cinemachineControllerScript.cameraSpeedX = _player.origMouseSpeedX;
+            _player.cinemachineControllerScript.cameraSpeedY = _player.origMouseSpeedY;
+        }
+        
+    }
+
     public override void Exit()
     {
        _player.SetGravity(_player.ordinaryGravity);
+       ControlTime(false);
     }
 }

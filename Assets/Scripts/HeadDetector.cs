@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 // The purpose of this script is to be attached to a newly made "newHead" Game Object.
@@ -6,6 +7,7 @@ public class HeadDetector : MonoBehaviour
 {
     public GameObject newHead;
     public GameObject player;
+    public Boolean validPositionFound = false;
     public Vector3 contactPoint; // The coords of where the thing hit in the first place.
 
     public void Start()
@@ -18,6 +20,7 @@ public class HeadDetector : MonoBehaviour
         if (other.gameObject.CompareTag("Water"))
         {
             contactPoint = other.ClosestPoint(transform.position);
+            validPositionFound = true;
             TeleportPlayer(1);
             Debug.DrawRay(contactPoint, Vector3.up, Color.red, 2f);
         }
@@ -25,7 +28,6 @@ public class HeadDetector : MonoBehaviour
 
     void TeleportPlayer(float offset)
     {
-        Destroy(GameObject.Find("Head(Clone)"));
         Vector3 pos = contactPoint;
         player.transform.position = pos;
     }

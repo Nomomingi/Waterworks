@@ -22,13 +22,12 @@ public class JumpMoveState : PlayerBaseState
         }
 
         // Coyote time
-
-        if (_player.isInWater) {
-            if (_player.isMoving)
-                _player.TransitionTo(new MoveState(_player));
-            else
-                _player.TransitionTo(new IdleState(_player));   
-        }
+    
+        if (_player.isInWater && _player.isGrounded) {
+            if (_player.isMoving) {_player.TransitionTo(new MoveState(_player));}
+            else if (_player.isAiming) { _player.TransitionTo(new AimState(_player));}
+            else { _player.TransitionTo(new IdleState(_player));}   
+        } else if (_player.isAiming) { _player.TransitionTo(new AimState(_player)); }
     }
 
     public override void FixedUpdate()
