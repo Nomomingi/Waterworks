@@ -30,8 +30,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7588450449687645788}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.20837525, y: -2.126971e-11, z: 2.7999038e-12, w: 0.978049}
-  m_LocalPosition: {x: 0, y: 2.8528233, z: -3.8148677}
+  m_LocalRotation: {x: 0.21595067, y: 0.000000011514781, z: -0.0000000025467162, w: 0.9764043}
+  m_LocalPosition: {x: 0, y: 2.7024708, z: -3.3380098}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -100,7 +100,7 @@ MonoBehaviour:
     RotationDamping: {x: 1, y: 1, z: 1}
     QuaternionDamping: 1
   OrbitStyle: 0
-  Radius: 4
+  Radius: 3.5
   Orbits:
     Top:
       Radius: 2
@@ -119,18 +119,18 @@ MonoBehaviour:
     Range: {x: -180, y: 180}
     Wrap: 1
     Recentering:
-      Enabled: 0
-      Wait: 1
+      Enabled: 1
+      Wait: 10
       Time: 2
     Restrictions: 0
   VerticalAxis:
     Value: 17.5
     Center: 17.5
-    Range: {x: -80, y: 60}
+    Range: {x: -30, y: 60}
     Wrap: 0
     Recentering:
-      Enabled: 0
-      Wait: 1
+      Enabled: 1
+      Wait: 10
       Time: 2
     Restrictions: 0
   RadialAxis:
@@ -186,25 +186,25 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineDeoccluder
   CollideAgainst:
     serializedVersion: 2
-    m_Bits: 4294967295
+    m_Bits: 1
   IgnoreTag: Player
   TransparentLayers:
     serializedVersion: 2
-    m_Bits: 4294967295
+    m_Bits: 0
   MinimumDistanceFromTarget: 0.3
   AvoidObstacles:
     Enabled: 1
     DistanceLimit: 0
-    MinimumOcclusionTime: 0
+    MinimumOcclusionTime: 0.2
     CameraRadius: 0.4
     UseFollowTarget:
       Enabled: 0
       YOffset: 0
-    Strategy: 0
-    MaximumEffort: 4
-    SmoothingTime: 0
+    Strategy: 1
+    MaximumEffort: 2
+    SmoothingTime: 0.368
     Damping: 0.4
-    DampingWhenOccluded: 0.2
+    DampingWhenOccluded: 0.5
   ShotQualityEvaluation:
     Enabled: 0
     OptimalDistance: 10
@@ -275,8 +275,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 283e77d7c76cd864785ad99837682f6e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CinemachineController
-  cameraSpeedX: 7.5
-  cameraSpeedY: 7.5
+  cameraSpeedX: -25
+  cameraSpeedY: -15
 --- !u!1 &8281438614974496579
 GameObject:
   m_ObjectHideFlags: 0
@@ -288,7 +288,7 @@ GameObject:
   - component: {fileID: 8941259609438188993}
   m_Layer: 0
   m_Name: Player (Extended)
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -339,8 +339,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8419616706233836897}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.20837528, y: -2.1656186e-11, z: 4.6138935e-12, w: 0.978049}
-  m_LocalPosition: {x: 0, y: 2.8528233, z: -3.8148677}
+  m_LocalRotation: {x: 0.21595067, y: 0.000000011514782, z: -0.0000000025467166, w: 0.9764043}
+  m_LocalPosition: {x: 0, y: 2.7024708, z: -3.3380098}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -463,7 +463,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineBrain
   ShowDebugText: 0
   ShowCameraFrustum: 1
-  IgnoreTimeScale: 0
+  IgnoreTimeScale: 1
   WorldUpOverride: {fileID: 0}
   ChannelMask: -1
   UpdateMethod: 2
@@ -489,12 +489,52 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 8941259609438188993}
     m_Modifications:
+    - target: {fileID: 4808274737202661866, guid: 0fa72919866258547af9ac1f2a2d88b8, type: 3}
+      propertyPath: m_Material
+      value: 
+      objectReference: {fileID: 13400000, guid: 76176c50bc65ac146adb9a62df756aa6, type: 2}
+    - target: {fileID: 5530497115924507781, guid: 0fa72919866258547af9ac1f2a2d88b8, type: 3}
+      propertyPath: jumpSound
+      value: 
+      objectReference: {fileID: 8300000, guid: 4db29554cbad66e4d85d77faddab3d81, type: 3}
+    - target: {fileID: 5530497115924507781, guid: 0fa72919866258547af9ac1f2a2d88b8, type: 3}
+      propertyPath: cameraPivot
+      value: 
+      objectReference: {fileID: 4963059646362687630}
+    - target: {fileID: 5530497115924507781, guid: 0fa72919866258547af9ac1f2a2d88b8, type: 3}
+      propertyPath: movingSound
+      value: 
+      objectReference: {fileID: 8300000, guid: e949afe912421fd469fd024f34ca9c18, type: 3}
     - target: {fileID: 5530497115924507781, guid: 0fa72919866258547af9ac1f2a2d88b8, type: 3}
       propertyPath: cameraObject
       value: 
-      objectReference: {fileID: 8419616706233836897}
+      objectReference: {fileID: 7588450449687645788}
+    - target: {fileID: 5530497115924507781, guid: 0fa72919866258547af9ac1f2a2d88b8, type: 3}
+      propertyPath: skullHitSound
+      value: 
+      objectReference: {fileID: 8300000, guid: a054b72ae1b8e3f4cbcc82108bdac83b, type: 3}
+    - target: {fileID: 5530497115924507781, guid: 0fa72919866258547af9ac1f2a2d88b8, type: 3}
+      propertyPath: fixedDeltaTime
+      value: 0.02
+      objectReference: {fileID: 0}
+    - target: {fileID: 5530497115924507781, guid: 0fa72919866258547af9ac1f2a2d88b8, type: 3}
+      propertyPath: jumpDescentLerp
+      value: 2.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 5530497115924507781, guid: 0fa72919866258547af9ac1f2a2d88b8, type: 3}
+      propertyPath: maxDisabledTime
+      value: 0.05
+      objectReference: {fileID: 0}
+    - target: {fileID: 5530497115924507781, guid: 0fa72919866258547af9ac1f2a2d88b8, type: 3}
+      propertyPath: headPhysicsMaterial
+      value: 
+      objectReference: {fileID: 13400000, guid: 95ae059156056de45843c5e60a6f2561, type: 2}
     - target: {fileID: 8540843620217213918, guid: 0fa72919866258547af9ac1f2a2d88b8, type: 3}
       propertyPath: m_Name
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 8540843620217213918, guid: 0fa72919866258547af9ac1f2a2d88b8, type: 3}
+      propertyPath: m_TagString
       value: Player
       objectReference: {fileID: 0}
     - target: {fileID: 9064897956721002852, guid: 0fa72919866258547af9ac1f2a2d88b8, type: 3}
@@ -540,11 +580,19 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8540843620217213918, guid: 0fa72919866258547af9ac1f2a2d88b8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1417066226866979444}
   m_SourcePrefab: {fileID: 100100000, guid: 0fa72919866258547af9ac1f2a2d88b8, type: 3}
 --- !u!4 &834022017173250129 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1681353928745590452, guid: 0fa72919866258547af9ac1f2a2d88b8, type: 3}
+  m_PrefabInstance: {fileID: 2073438026962435813}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &4963059646362687630 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6351764966825518699, guid: 0fa72919866258547af9ac1f2a2d88b8, type: 3}
   m_PrefabInstance: {fileID: 2073438026962435813}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &6992586431107757953 stripped
@@ -552,3 +600,105 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 9064897956721002852, guid: 0fa72919866258547af9ac1f2a2d88b8, type: 3}
   m_PrefabInstance: {fileID: 2073438026962435813}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &7656533758225722683 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8540843620217213918, guid: 0fa72919866258547af9ac1f2a2d88b8, type: 3}
+  m_PrefabInstance: {fileID: 2073438026962435813}
+  m_PrefabAsset: {fileID: 0}
+--- !u!82 &1417066226866979444
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7656533758225722683}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 1
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0.35
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4

@@ -14,7 +14,8 @@ public class IdleState : PlayerBaseState
         if (_player.isJumping  && _player.jumpCount > 0) { _player.TransitionTo(new JumpState(_player)); } // The player is jumping
         else if (_player.isAiming) { _player.TransitionTo(new AimState(_player)); } // The player is aiming
         else if (_player.isMoving) { _player.TransitionTo(new MoveState(_player)); } // The player is moving
-        else if  (_player.isDead) { _player.TransitionTo(new DeathState(_player)); }
+        // else if  (_player.isDead) { _player.TransitionTo(new DeathState(_player)); }
+        // Gonna deal with you later ^^^^
     }
 
     public override void FixedUpdate()

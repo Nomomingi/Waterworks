@@ -11,7 +11,7 @@ public class MoveState : PlayerBaseState
 
     public override void Update()
     {
-
+        _player.PlayAudioClip(_player.movingSound, _player.isMoving, false, 0.9f, 1.1f, 1, 10);
         if (_player.isInWater) {
             if (_player.isJumping  && _player.jumpCount > 0) { _player.TransitionTo(new JumpState(_player)); }
             if (_player.isAiming) { _player.TransitionTo(new AimState(_player)); }
@@ -36,13 +36,12 @@ public class MoveState : PlayerBaseState
         _player.newCameraRight = Vector3.Slerp(_player.newCameraRight, _player.cameraRight, _player.directionSmoothingSpeed * Time.deltaTime);
         
         Vector3 tempPos = (_player.newCameraForward * _player.inputDirection.z) + (_player.newCameraRight * _player.inputDirection.x);
-        Vector3 moveDirection = tempPos * _player.movementSpeed * Time.deltaTime;
-        _player.rigidBody.MovePosition(_player.rigidBody.position + moveDirection);
+        _player.moveDirection = tempPos * _player.movementSpeed * Time.deltaTime;
+        _player.rigidBody.MovePosition(_player.rigidBody.position + _player.moveDirection);
 
-
-        if (moveDirection != Vector3.zero) 
+        if (_player.moveDirection != Vector3.zero) 
         {
-            Quaternion rotation = Quaternion.LookRotation(moveDirection);
+            Quaternion rotation = Quaternion.LookRotation(_player.moveDirection);
             //rigidBody.MoveRotation(rotation);
             _player.rigidBody.rotation = Quaternion.Slerp(_player.transform.rotation, rotation, _player.bodyRotationSpeed * Time.deltaTime);
         }

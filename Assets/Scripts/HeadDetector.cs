@@ -1,4 +1,5 @@
 using System;
+using Unity.VisualScripting;
 using UnityEngine;
 
 // The purpose of this script is to be attached to a newly made "newHead" Game Object.
@@ -6,13 +7,16 @@ using UnityEngine;
 public class HeadDetector : MonoBehaviour
 {
     public GameObject newHead;
-    public GameObject player;
+    public PlayerController player;
     public Boolean validPositionFound = false;
     public Vector3 contactPoint; // The coords of where the thing hit in the first place.
 
-    public void Start()
+    public void OnCollisionEnter(Collision collision)
     {
-        player = GameObject.Find("Player"); // The king of bad coding practises... is me.
+        if (collision.gameObject.CompareTag("Ground"))
+        {
+            player.PlayAudioClip(player.skullHitSound, true, true, 1, 1.3f, 2, 10);
+        }
     }
 
     public void OnTriggerEnter(Collider other)

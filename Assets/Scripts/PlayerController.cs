@@ -4,6 +4,7 @@ using Unity.Collections;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
 
 public class PlayerController : MonoBehaviour
 {
@@ -16,12 +17,14 @@ public class PlayerController : MonoBehaviour
     [NonSerialized] public ConstantForce playerConstantForce;
     [NonSerialized] public CapsuleCollider capsuleCollider;
     public CinemachineCamera cinemachineCamera; // For targetting in the throwstate
-    public AudioSource audioSource;
+    private AudioSource audioSource;
 
     [Header("Movement")]
     [Space]
     public Boolean bigWater = false;
+    public Vector3 moveDirection;
     public float movementSpeed = 10f;
+    public float slideSpeed = 15f;
     public float jumpForce = 100f;
     public float slideMagnitude = 10f;
     public float bodyRotationSpeed = 20f;
@@ -40,6 +43,30 @@ public class PlayerController : MonoBehaviour
     public float maxThrowTime = 1;
     public float jumpCount = 1;
 
+    public float massiveJumpTimer = 0;
+    public float maxMassiveJumpTime = 0.5f;
+    public float massiveJumpForce = 120f;
+
+    [Space] 
+    [Header("Sound Clips")]
+    public AudioClip movingSound;
+    public AudioClip jumpSound;
+    public AudioClip descentSound;
+
+    public AudioClip landedSound;
+
+    public AudioClip skullLeavingSound;
+
+    public AudioClip skullSuccessfulLandSound;
+
+    public AudioClip skullHitSound;
+
+    public AudioClip slideSound;
+    public AudioClip deathSound;
+
+    public AudioClip reviveSound;
+    public AudioClip successSound;
+
     [Space]
     [Header("Gravity")]
     public Vector3 playerGravity = new Vector3(0, -1, 0);
@@ -52,7 +79,7 @@ public class PlayerController : MonoBehaviour
     [Header("New head variables")]
     public Boolean newHeadDebug = true;
     public GameObject newHead;
-    public HeadEnvironmentDetection headEnvironmentDetectionScript;
+
     public HeadDetector headDetector; 
     public Rigidbody newHeadRigidBody;
     public Collider newHeadCollider;
@@ -60,6 +87,7 @@ public class PlayerController : MonoBehaviour
     public float disableTimer = 0;
     public float maxDisabledTime = 0.5f;
     public PhysicsMaterial headPhysicsMaterial;
+    public PhysicsMaterial bodyPhysicsMaterial;
     public GameObject cameraPivot;
     public CinemachineController cinemachineControllerScript;
 
@@ -108,8 +136,8 @@ public class PlayerController : MonoBehaviour
         headRigidBody = head.GetComponent<Rigidbody>();
         playerConstantForce = GetComponent<ConstantForce>();
         capsuleCollider = GetComponent<CapsuleCollider>();
+        audioSource = GetComponent<AudioSource>();
         
-        headEnvironmentDetectionScript = GetComponent<HeadEnvironmentDetection>();
         cinemachineControllerScript = cameraObject.GetComponent<CinemachineController>();
         cinemachineCamera = cameraObject.GetComponent<CinemachineCamera>();
         rigidBody.useGravity = false; // Gravity to be handled in states, not here.
@@ -146,7 +174,7 @@ public class PlayerController : MonoBehaviour
         // Always read raw input here so all states have fresh data
         isMoving = moveAction.IsPressed();
         isJumping = jumpAction.WasPressedThisFrame();
-        isSliding = slidingAction.WasPressedThisFrame();
+        isSliding = slidingAction.IsPressed();
         isAiming = aimAction.IsPressed();
         isThrowing = throwAction.WasPressedThisFrame();
         isDead = isGrounded && !isInWater;
@@ -156,7 +184,7 @@ public class PlayerController : MonoBehaviour
 
         if (bigWater)
         {
-            rigidBody.AddForce(transform.up , ForceMode.Impulse);
+            rigidBody.AddForce(transform.up , ForceMode.Force );
         }
         
 
@@ -165,6 +193,22 @@ public class PlayerController : MonoBehaviour
 
         // Delegate the rest to the current state
         _currentState?.Update();
+    }
+
+    public Vector3 launchDirection = Vector3.up;
+    public float launchForce = 15f;
+    public float maxLaunchSpeed = 20f;
+    void OnTriggerStay(Collider other)
+    {
+        if (other.gameObject.CompareTag("Big Water")) {
+            Vector3 dir = transform.TransformDirection(launchDirection.normalized);
+            float speedInDir = Vector3.Dot(rigidBody.linearVelocity, dir);
+
+            if (speedInDir < maxLaunchSpeed)
+            {
+                rigidBody.AddForce(dir * launchForce, ForceMode.Impulse);
+            }
+        }
     }
 
     private void FixedUpdate()
@@ -208,6 +252,7 @@ public class PlayerController : MonoBehaviour
         if (other.gameObject.CompareTag("Big Water"))
         {
             bigWater = true;
+            rigidBody.linearVelocity = Vector3.zero;
         }
     }
 
@@ -242,6 +287,34 @@ public class PlayerController : MonoBehaviour
         slidingAction.Enable(); 
         aimAction.Enable(); 
         throwAction.Enable(); 
+    }
+
+    // Plays the audio clip of a specific state that a player is in. Preferable for this to be assigned in the Update
+    // or Enter methods for a state. 
+    public void PlayAudioClip(AudioClip clip, Boolean condition, Boolean canInterrupt, float minPitch, float maxPitch, float volume, float fadeDuration)
+    {
+        if (canInterrupt)
+        {
+            audioSource.clip = clip;
+        }
+        if (condition && !audioSource.isPlaying){
+            audioSource.clip = clip;
+            audioSource.pitch = UnityEngine.Random.Range(minPitch, maxPitch);
+            audioSource.volume = volume;
+            audioSource.Play();  
+        } 
+        else if (condition && audioSource.isPlaying)
+        {
+            audioSource.volume = Mathf.MoveTowards(audioSource.volume, volume, fadeDuration * Time.deltaTime);
+        }
+        else if (!condition && audioSource.isPlaying)
+        {   
+            audioSource.volume = Mathf.MoveTowards(audioSource.volume, 0, fadeDuration * Time.deltaTime);
+            if (Mathf.Approximately(audioSource.volume, 0.01f))
+            {
+                audioSource.Stop();
+            }  
+        }
     }
 
     /* void OnDrawGizmosSelected()

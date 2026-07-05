@@ -17,7 +17,7 @@ public class JumpMoveState : PlayerBaseState
         if (_player.GetLinearVelocity().y > 0) { _player.SetGravity(_player.jumpAscentGravity); }
         else 
         { 
-            currentAmount = Mathf.Lerp(currentAmount, _player.jumpDescentGravity, _player.jumpDescentLerp * Time.deltaTime);
+            currentAmount = Mathf.Lerp(_player.jumpAscentGravity, _player.jumpDescentGravity, _player.jumpDescentLerp * Time.deltaTime);
             _player.SetGravity(currentAmount);
         }
 
@@ -28,6 +28,7 @@ public class JumpMoveState : PlayerBaseState
             else if (_player.isAiming) { _player.TransitionTo(new AimState(_player));}
             else { _player.TransitionTo(new IdleState(_player));}   
         } else if (_player.isAiming) { _player.TransitionTo(new AimState(_player)); }
+        else if (_player.isSliding) { _player.TransitionTo (new PotentialJumpState(_player)); }
     }
 
     public override void FixedUpdate()
@@ -60,7 +61,7 @@ public class JumpMoveState : PlayerBaseState
     }
     public override void Exit()
     {
-        _player.SetGravity(_player.ordinaryGravity);
+        _player.SetGravity(_player.jumpDescentGravity);
         currentAmount = 0; // Kinda unnecessary; the code creates a new currentAmount each time.
     }
 }

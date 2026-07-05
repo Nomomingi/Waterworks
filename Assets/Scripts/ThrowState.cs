@@ -3,16 +3,14 @@ using UnityEngine;
 
 public class ThrowState : PlayerBaseState
 {
-
-    
     public ThrowState (PlayerController player): base(player) {}
 
     public override void Enter()
     {
         GameObject.Destroy(_player.newHead); // Want to make sure that there is no data carried over
         _player.newHead = GameObject.Instantiate(_player.head, _player.cameraPivot.transform.position, _player.head.gameObject.transform.rotation);
-        _player.headEnvironmentDetectionScript.newHead = _player.newHead; // Oh my word I hate this line so much.
        _player.headDetector = _player.newHead.GetOrAddComponent<HeadDetector>();
+       _player.headDetector.player = _player;
 
 
         //Make instances: rigidbody, collider, constant force
@@ -51,8 +49,6 @@ public class ThrowState : PlayerBaseState
         _player.newHeadRigidBody.linearVelocity = force;
         _player.TransitionTo(new ThrownState(_player));
     }
-
-
 
 
     public override void Exit()
