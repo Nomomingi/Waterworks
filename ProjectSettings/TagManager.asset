@@ -7,6 +7,7 @@ TagManager:
   - Ground
   - Water
   - Big Water
+  - Wall
   layers:
   - Default
   - TransparentFX

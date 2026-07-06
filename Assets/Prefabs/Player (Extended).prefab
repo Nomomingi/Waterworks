@@ -489,6 +489,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 8941259609438188993}
     m_Modifications:
+    - target: {fileID: 507112425280149144, guid: 0fa72919866258547af9ac1f2a2d88b8, type: 3}
+      propertyPath: m_CollisionDetection
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 4808274737202661866, guid: 0fa72919866258547af9ac1f2a2d88b8, type: 3}
       propertyPath: m_Material
       value: 
@@ -510,6 +514,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 7588450449687645788}
     - target: {fileID: 5530497115924507781, guid: 0fa72919866258547af9ac1f2a2d88b8, type: 3}
+      propertyPath: movementSpeed
+      value: 5.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 5530497115924507781, guid: 0fa72919866258547af9ac1f2a2d88b8, type: 3}
       propertyPath: skullHitSound
       value: 
       objectReference: {fileID: 8300000, guid: a054b72ae1b8e3f4cbcc82108bdac83b, type: 3}
@@ -526,9 +534,21 @@ PrefabInstance:
       value: 0.05
       objectReference: {fileID: 0}
     - target: {fileID: 5530497115924507781, guid: 0fa72919866258547af9ac1f2a2d88b8, type: 3}
+      propertyPath: massiveJumpForce
+      value: 25
+      objectReference: {fileID: 0}
+    - target: {fileID: 5530497115924507781, guid: 0fa72919866258547af9ac1f2a2d88b8, type: 3}
+      propertyPath: bodyPhysicsMaterial
+      value: 
+      objectReference: {fileID: 13400000, guid: 76176c50bc65ac146adb9a62df756aa6, type: 2}
+    - target: {fileID: 5530497115924507781, guid: 0fa72919866258547af9ac1f2a2d88b8, type: 3}
       propertyPath: headPhysicsMaterial
       value: 
       objectReference: {fileID: 13400000, guid: 95ae059156056de45843c5e60a6f2561, type: 2}
+    - target: {fileID: 6479132508277414313, guid: 0fa72919866258547af9ac1f2a2d88b8, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 64d2d2d5953fc3544ba6af7c60e8f26d, type: 2}
     - target: {fileID: 8540843620217213918, guid: 0fa72919866258547af9ac1f2a2d88b8, type: 3}
       propertyPath: m_Name
       value: Player

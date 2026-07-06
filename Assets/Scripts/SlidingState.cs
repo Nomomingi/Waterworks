@@ -53,11 +53,14 @@ public class SlidingState : PlayerBaseState
         _player.cameraRight.Normalize();
 
         // Smoothing out to make it so that the camera doesn't have such a strong influence on movement
-        _player.newCameraForward = Vector3.Slerp(_player.newCameraForward, _player.cameraForward, _player.directionSmoothingSpeed * Time.deltaTime);
-        _player.newCameraRight = Vector3.Slerp(_player.newCameraRight, _player.cameraRight, _player.directionSmoothingSpeed * Time.deltaTime);
+        _player.newCameraForward = Vector3.Slerp(_player.newCameraForward, _player.cameraForward, _player.directionSmoothingSpeed * Time.fixedDeltaTime);
+        _player.newCameraRight = Vector3.Slerp(_player.newCameraRight, _player.cameraRight, _player.directionSmoothingSpeed * Time.fixedDeltaTime);
         
         Vector3 tempPos = (_player.newCameraForward * _player.inputDirection.z) + (_player.newCameraRight * _player.inputDirection.x);
-        _player.moveDirection = tempPos * _player.slideSpeed * Time.deltaTime;
+        float acceleration = 0.5f;
+        float deceleration = 0.2f;
+        float accel = (_player.inputDirection.magnitude) > 0.01f ? acceleration : deceleration;
+        _player.moveDirection = Vector3.MoveTowards(_player.moveDirection, tempPos, accel * Time.fixedDeltaTime);
         _player.rigidBody.MovePosition(_player.rigidBody.position + _player.moveDirection);
 
 
@@ -65,7 +68,7 @@ public class SlidingState : PlayerBaseState
         {
             Quaternion rotation = Quaternion.LookRotation(_player.moveDirection);
             //rigidBody.MoveRotation(rotation);
-            _player.rigidBody.rotation = Quaternion.Slerp(_player.transform.rotation, rotation, _player.bodyRotationSpeed * Time.deltaTime);
+            _player.rigidBody.rotation = Quaternion.Slerp(_player.transform.rotation, rotation, _player.bodyRotationSpeed * Time.fixedDeltaTime);
         }
         
     }

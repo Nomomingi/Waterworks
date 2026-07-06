@@ -13,7 +13,7 @@ public class HeadDetector : MonoBehaviour
 
     public void OnCollisionEnter(Collision collision)
     {
-        if (collision.gameObject.CompareTag("Ground"))
+        if (collision.gameObject.CompareTag("Wall"))
         {
             player.PlayAudioClip(player.skullHitSound, true, true, 1, 1.3f, 2, 10);
         }
