@@ -19,7 +19,7 @@ public class MassiveJumpState : PlayerBaseState
 
     public override void Update()
     {
-        if (!(_player.isGrounded && _player.isInWater)) { _player.TransitionTo(new JumpMoveState(_player)); } 
+        if (!(_player.isInWater)) { _player.TransitionTo(new JumpMoveState(_player)); } 
     }
 
     public override void FixedUpdate()

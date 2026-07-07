@@ -70,7 +70,7 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - Vector1_17E53C12: 0.77
+    - Vector1_17E53C12: 0.2
     - Vector1_244B0600: 0.5
     - Vector1_34CF798A: 1.75
     - Vector1_36E8227: 0.39
@@ -78,7 +78,7 @@ Material:
     - Vector1_46E42935: 0.05
     - Vector1_47683D42: 0.4
     - Vector1_A0EAD698: 0.5
-    - Vector1_A6A0BC26: 5
+    - Vector1_A6A0BC26: 1
     - Vector1_B9F56378: 1.2
     - Vector1_C360A163: 0
     - Vector1_DF445019: 1.5

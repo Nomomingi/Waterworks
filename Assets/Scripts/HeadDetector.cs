@@ -13,9 +13,17 @@ public class HeadDetector : MonoBehaviour
 
     public void OnCollisionEnter(Collision collision)
     {
-        if (collision.gameObject.CompareTag("Wall"))
+        if (collision.gameObject.CompareTag("Ground"))
         {
             player.PlayAudioClip(player.skullHitSound, true, true, 1, 1.3f, 2, 10);
+        } else 
+        if (collision.gameObject.CompareTag("Water"))
+        {
+            player.PlayAudioClip(player.skullSuccessfulLandSound, true, true, 0.7f, 1.3f, 2, 10);
+            contactPoint = collision.collider.ClosestPoint(transform.position);
+            validPositionFound = true;
+            TeleportPlayer(1);
+            Debug.DrawRay(contactPoint, Vector3.up, Color.red, 2f);
         }
     }
 
@@ -23,6 +31,7 @@ public class HeadDetector : MonoBehaviour
     {
         if (other.gameObject.CompareTag("Water"))
         {
+            player.PlayAudioClip(player.skullSuccessfulLandSound, true, true, 1, 1.3f, 2, 10);
             contactPoint = other.ClosestPoint(transform.position);
             validPositionFound = true;
             TeleportPlayer(1);
@@ -32,7 +41,7 @@ public class HeadDetector : MonoBehaviour
 
     void TeleportPlayer(float offset)
     {
-        Vector3 pos = contactPoint;
+        Vector3 pos = new Vector3(contactPoint.x, contactPoint.y + offset, contactPoint.z);
         player.transform.position = pos;
     }
 }

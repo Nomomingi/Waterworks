@@ -31,6 +31,7 @@ public class ThrowState : PlayerBaseState
 
         Physics.IgnoreCollision(_player.newHeadCollider, _player.capsuleCollider);
         _player.newHeadConstantForce.force = _player.throwGravity;
+        _player.PlayAudioClip(_player.skullLeavingSound, true, true, 1, 1.5f, 5, 10);
         
     }
 

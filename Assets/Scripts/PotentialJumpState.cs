@@ -10,7 +10,7 @@ public class PotentialJumpState : PlayerBaseState
 
     public override void Update()
     {
-        if (_player.isInWater && _player.isGrounded)
+        if (_player.isInWater)
         {
             if (_player.isJumping && _player.massiveJumpTimer <= _player.maxMassiveJumpTime)
             {

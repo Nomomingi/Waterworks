@@ -17,6 +17,7 @@ public class PlayerController : MonoBehaviour
     [NonSerialized] public ConstantForce playerConstantForce;
     [NonSerialized] public CapsuleCollider capsuleCollider;
     public CinemachineCamera cinemachineCamera; // For targetting in the throwstate
+    public Transform bone; // For the head
     private AudioSource audioSource;
 
     [Header("Movement")]
@@ -46,6 +47,8 @@ public class PlayerController : MonoBehaviour
     public float massiveJumpTimer = 0;
     public float maxMassiveJumpTime = 0.5f;
     public float massiveJumpForce = 120f;
+    public float cayoteTimer = 0;
+    public float maxCayoteTime = 0.5f;
 
     [Space] 
     [Header("Sound Clips")]
@@ -66,6 +69,7 @@ public class PlayerController : MonoBehaviour
 
     public AudioClip reviveSound;
     public AudioClip successSound;
+    public AudioClip skullFlyingSound;
 
     [Space]
     [Header("Gravity")]
@@ -79,6 +83,8 @@ public class PlayerController : MonoBehaviour
     [Header("New head variables")]
     public Boolean newHeadDebug = true;
     public GameObject newHead;
+    public LineRenderer lineRenderer;
+    public int maxPhysicsFramesIterations = 100;
 
     public HeadDetector headDetector; 
     public Rigidbody newHeadRigidBody;
@@ -113,8 +119,9 @@ public class PlayerController : MonoBehaviour
     public Vector3 inputDirection;
     public Boolean isMoving;
     public Boolean isJumping;
-    public Boolean isSliding;
-    public Boolean isAiming;
+    public Boolean isPotentialJumping;
+    public Boolean isSliding = false;
+    public Boolean isAiming = false;
     public Boolean isThrowing = false;
     public Boolean isInWater = true;
     public Boolean isDead = true;
@@ -137,6 +144,7 @@ public class PlayerController : MonoBehaviour
         playerConstantForce = GetComponent<ConstantForce>();
         capsuleCollider = GetComponent<CapsuleCollider>();
         audioSource = GetComponent<AudioSource>();
+        lineRenderer = GetComponent<LineRenderer>();
         
         cinemachineControllerScript = cameraObject.GetComponent<CinemachineController>();
         cinemachineCamera = cameraObject.GetComponent<CinemachineCamera>();
@@ -174,7 +182,8 @@ public class PlayerController : MonoBehaviour
         // Always read raw input here so all states have fresh data
         isMoving = moveAction.IsPressed();
         isJumping = jumpAction.WasPressedThisFrame();
-        isSliding = slidingAction.IsPressed();
+        //isSliding = slidingAction.IsPressed();
+        isPotentialJumping = slidingAction.WasPressedThisFrame();
         isAiming = aimAction.IsPressed();
         isThrowing = throwAction.WasPressedThisFrame();
         isDead = isGrounded && !isInWater;
@@ -231,7 +240,14 @@ public class PlayerController : MonoBehaviour
         if (collision.gameObject.CompareTag("Ground"))
         {
             isGrounded = true;
+            
+        } else if (collision.gameObject.CompareTag("Water"))
+        {
+            isInWater = true;
+            jumpCount = 1;
+            
         }
+        
     }
 
     public void OnCollisionExit(Collision collision)
@@ -239,7 +255,12 @@ public class PlayerController : MonoBehaviour
         if (collision.gameObject.CompareTag("Ground"))
         {
             isGrounded = false;
+
         } 
+        if (collision.gameObject.CompareTag("Water") )
+        {
+            isInWater = false;
+        }
     }
 
     private void OnTriggerEnter(Collider other)
@@ -252,7 +273,6 @@ public class PlayerController : MonoBehaviour
         if (other.gameObject.CompareTag("Big Water"))
         {
             bigWater = true;
-            rigidBody.linearVelocity = Vector3.zero;
         }
     }
 

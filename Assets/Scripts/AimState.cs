@@ -4,8 +4,7 @@ using UnityEngine.InputSystem.Interactions;
 
 public class AimState : PlayerBaseState
 {
-    private LineRenderer lineRenderer;
-    private int maxPhysicsFramesIterations;
+
     public AimState (PlayerController player): base(player) {}
 
     public override void Enter()
@@ -16,17 +15,22 @@ public class AimState : PlayerBaseState
 
     public override void Update()
     {
-        if (!(_player.isGrounded && _player.isInWater)) { ControlTime(true); } // In other words, you are midair 
+        if (!(_player.isInWater && _player.isGrounded) && (_player.isAiming)) { ControlTime(true); } // In other words, you are midair 
         else { ControlTime(false); }
 
-        if (!_player.isAiming)
-        {
-            if (_player.isMoving) { _player.TransitionTo(new MoveState(_player)); }
+        if (_player.isInWater) {
+            if (!_player.isAiming)
+            {
+                if (_player.isMoving) { _player.TransitionTo(new MoveState(_player)); }
+                else if (_player.isThrowing) { _player.TransitionTo(new ThrowState(_player)); }
+                else { _player.TransitionTo(new IdleState(_player)); }
+            } 
+            else if (_player.isJumping && _player.jumpCount > 0) { _player.TransitionTo(new JumpState(_player)); }
             else if (_player.isThrowing) { _player.TransitionTo(new ThrowState(_player)); }
-            else { _player.TransitionTo(new IdleState(_player)); }
-        } 
-        else if (_player.isJumping && _player.jumpCount > 0) { _player.TransitionTo(new JumpState(_player)); }
-        else if (_player.isThrowing) { _player.TransitionTo(new ThrowState(_player)); }
+        } else if (!(_player.isInWater && _player.isGrounded))
+        {
+            if (_player.isThrowing) { _player.TransitionTo(new ThrowState(_player)); }
+        }
     }
 
     public override void FixedUpdate()
@@ -44,11 +48,11 @@ public class AimState : PlayerBaseState
             _player.cameraRight.Normalize();
 
             // Smoothing out to make it so that the camera doesn't have such a strong influence on movement
-            _player.newCameraForward = Vector3.Slerp(_player.newCameraForward, _player.cameraForward, _player.directionSmoothingSpeed * Time.deltaTime);
-            _player.newCameraRight = Vector3.Slerp(_player.newCameraRight, _player.cameraRight, _player.directionSmoothingSpeed * Time.deltaTime);
+            _player.newCameraForward = Vector3.Slerp(_player.newCameraForward, _player.cameraForward, _player.directionSmoothingSpeed * Time.fixedDeltaTime);
+            _player.newCameraRight = Vector3.Slerp(_player.newCameraRight, _player.cameraRight, _player.directionSmoothingSpeed * Time.fixedDeltaTime);
             
             Vector3 tempPos = (_player.newCameraForward * _player.inputDirection.z) + (_player.newCameraRight * _player.inputDirection.x);
-            Vector3 moveDirection = tempPos * (_player.movementSpeed/2) * Time.deltaTime;
+            Vector3 moveDirection = tempPos * (_player.movementSpeed/2) * Time.fixedDeltaTime;
             _player.rigidBody.MovePosition(_player.rigidBody.position + moveDirection);
 
 
@@ -57,22 +61,31 @@ public class AimState : PlayerBaseState
                 // There's a stupid offset that Unity applies to the Blender models so the offset is here to mitigate that.
                 Quaternion rotation = Quaternion.LookRotation(_player.cameraObject.gameObject.transform.forward);
                 Quaternion offset = Quaternion.Euler(-90f, 0f, 0f); // 
-                _player.head.gameObject.transform.rotation = Quaternion.Slerp(_player.head.gameObject.transform.rotation, rotation * offset, _player.bodyRotationSpeed * Time.deltaTime);
+                _player.head.gameObject.transform.rotation = Quaternion.Slerp(_player.head.gameObject.transform.rotation, rotation * offset, _player.bodyRotationSpeed * Time.fixedDeltaTime);
             }
         } else
         {
             Quaternion rotation = Quaternion.LookRotation(_player.cameraObject.gameObject.transform.forward);
             Quaternion offset = Quaternion.Euler(-90f, 0f, 0f);
-            _player.head.gameObject.transform.rotation = Quaternion.Slerp(_player.head.gameObject.transform.rotation, rotation * offset, _player.bodyRotationSpeed * Time.deltaTime);
+            _player.head.gameObject.transform.rotation = Quaternion.Slerp(_player.head.gameObject.transform.rotation, rotation * offset, _player.bodyRotationSpeed * Time.fixedDeltaTime);
         }
+
+        //SimulateTrajectory(_player.headPivot.transform.position, (_player.cameraObject.transform.forward * _player.throwDistance) + (_player.cameraObject.transform.up * _player.throwHeight));
     }
 
-    void SimulateTrajectory ()
+    void SimulateTrajectory(Vector3 startPos, Vector3 velocity)
     {
-        lineRenderer.positionCount = maxPhysicsFramesIterations;
-        for (int i = 0; i < maxPhysicsFramesIterations; i ++)
+        _player.lineRenderer.positionCount = _player.maxPhysicsFramesIterations;
+        Vector3 simPos = startPos;
+        Vector3 simVelocity = velocity;
+        Vector3 gravity = _player.throwGravity; 
+
+        for (int i = 0; i < _player.maxPhysicsFramesIterations; i++)
         {
-            
+            _player.lineRenderer.SetPosition(i, simPos);
+
+            simVelocity += gravity * Time.fixedDeltaTime;
+            simPos += simVelocity * Time.fixedDeltaTime;
         }
     }
 

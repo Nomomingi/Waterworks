@@ -23,12 +23,12 @@ public class JumpMoveState : PlayerBaseState
 
         // Coyote time
     
-        if (_player.isInWater && _player.isGrounded) {
+        if (_player.isInWater) {
             if (_player.isMoving) {_player.TransitionTo(new MoveState(_player));}
             else if (_player.isAiming) { _player.TransitionTo(new AimState(_player));}
             else { _player.TransitionTo(new IdleState(_player));}   
         } else if (_player.isAiming) { _player.TransitionTo(new AimState(_player)); }
-        else if (_player.isSliding) { _player.TransitionTo (new PotentialJumpState(_player)); }
+        else if (_player.isPotentialJumping) { _player.TransitionTo (new PotentialJumpState(_player)); }
     }
 
     public override void FixedUpdate()
@@ -44,11 +44,11 @@ public class JumpMoveState : PlayerBaseState
         _player.cameraRight.Normalize();
 
         // Smoothing out to make it so that the camera doesn't have such a strong influence on movement
-        _player.newCameraForward = Vector3.Slerp(_player.newCameraForward, _player.cameraForward, _player.directionSmoothingSpeed * Time.deltaTime);
-        _player.newCameraRight = Vector3.Slerp(_player.newCameraRight, _player.cameraRight, _player.directionSmoothingSpeed * Time.deltaTime);
+        _player.newCameraForward = Vector3.Slerp(_player.newCameraForward, _player.cameraForward, _player.directionSmoothingSpeed * Time.fixedDeltaTime);
+        _player.newCameraRight = Vector3.Slerp(_player.newCameraRight, _player.cameraRight, _player.directionSmoothingSpeed * Time.fixedDeltaTime);
         
         Vector3 tempPos = (_player.newCameraForward * _player.inputDirection.z) + (_player.newCameraRight * _player.inputDirection.x);
-        Vector3 moveDirection = tempPos * _player.movementSpeed * Time.deltaTime;
+        Vector3 moveDirection = tempPos * _player.movementSpeed * Time.fixedDeltaTime;
         _player.rigidBody.MovePosition(_player.rigidBody.position + moveDirection);
 
 
@@ -56,12 +56,13 @@ public class JumpMoveState : PlayerBaseState
         {
             Quaternion rotation = Quaternion.LookRotation(moveDirection);
             //rigidBody.MoveRotation(rotation);
-            _player.rigidBody.rotation = Quaternion.Slerp(_player.transform.rotation, rotation, _player.bodyRotationSpeed * Time.deltaTime);
+            _player.rigidBody.rotation = Quaternion.Slerp(_player.transform.rotation, rotation, _player.bodyRotationSpeed * Time.fixedDeltaTime);
         }
     }
     public override void Exit()
     {
         _player.SetGravity(_player.jumpDescentGravity);
         currentAmount = 0; // Kinda unnecessary; the code creates a new currentAmount each time.
+        _player.PlayAudioClip(_player.landedSound, true, true, 0.7f, 1.3f, 2, 10);
     }
 }
