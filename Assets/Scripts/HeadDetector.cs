@@ -13,13 +13,13 @@ public class HeadDetector : MonoBehaviour
 
     public void OnCollisionEnter(Collision collision)
     {
-        if (collision.gameObject.CompareTag("Ground"))
+        if (collision.gameObject.CompareTag("Ground") || collision.gameObject.CompareTag("Wall"))
         {
             player.PlayAudioClip(player.skullHitSound, true, true, 1, 1.3f, 2, 10);
         } else 
         if (collision.gameObject.CompareTag("Water"))
         {
-            player.PlayAudioClip(player.skullSuccessfulLandSound, true, true, 0.7f, 1.3f, 2, 10);
+            
             contactPoint = collision.collider.ClosestPoint(transform.position);
             validPositionFound = true;
             TeleportPlayer(1);

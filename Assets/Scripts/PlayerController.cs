@@ -109,7 +109,7 @@ public class PlayerController : MonoBehaviour
     [Space]
     [Header("Death State")]
     public float deathTimer = 0;
-    public float maxDeathTime = 3;
+    public float maxDeathTime = 1f;
     public Boolean hasActuallyDied = false;
 
 
@@ -136,6 +136,11 @@ public class PlayerController : MonoBehaviour
     private InputAction slidingAction;
     private InputAction aimAction;
     private InputAction throwAction;
+
+    [Space]
+    [Header("Raycast stuff")] 
+    public LayerMask groundLayer;
+    public float rayLength = 0.3f;
 
     private void Awake()
     {
@@ -188,6 +193,19 @@ public class PlayerController : MonoBehaviour
         isThrowing = throwAction.WasPressedThisFrame();
         isDead = isGrounded && !isInWater;
 
+        if (isDead)
+        {
+            deathTimer += Time.deltaTime;
+            if (deathTimer >= maxDeathTime) { DisableActions(); Debug.Log("You died!"); }
+        } else
+        {
+            deathTimer = 0;
+        }
+        
+
+
+        CheckGroundCollider();
+
         Vector2 moveVector = moveAction.ReadValue<Vector2>();
         inputDirection = new Vector3(moveVector.x, 0, moveVector.y);
 
@@ -205,8 +223,8 @@ public class PlayerController : MonoBehaviour
     }
 
     public Vector3 launchDirection = Vector3.up;
-    public float launchForce = 15f;
-    public float maxLaunchSpeed = 20f;
+    public float launchForce = 12f;
+    public float maxLaunchSpeed = 10f;
     void OnTriggerStay(Collider other)
     {
         if (other.gameObject.CompareTag("Big Water")) {
@@ -215,7 +233,7 @@ public class PlayerController : MonoBehaviour
 
             if (speedInDir < maxLaunchSpeed)
             {
-                rigidBody.AddForce(dir * launchForce, ForceMode.Impulse);
+                rigidBody.AddForce(dir * launchForce, ForceMode.Acceleration);
             }
         }
     }
@@ -235,7 +253,7 @@ public class PlayerController : MonoBehaviour
     // Get the lienar velocity of the player
     public Vector3 GetLinearVelocity() { return rigidBody.linearVelocity; }
 
-    public void OnCollisionEnter(Collision collision)
+    /*public void OnCollisionEnter(Collision collision)
     {
         if (collision.gameObject.CompareTag("Ground"))
         {
@@ -261,7 +279,7 @@ public class PlayerController : MonoBehaviour
         {
             isInWater = false;
         }
-    }
+    } */
 
     private void OnTriggerEnter(Collider other)
     {
@@ -307,6 +325,34 @@ public class PlayerController : MonoBehaviour
         slidingAction.Enable(); 
         aimAction.Enable(); 
         throwAction.Enable(); 
+    }
+
+    void CheckGroundCollider()
+    {
+        Vector3 origin = transform.position + Vector3.up * 0.1f;
+        RaycastHit hit;
+
+        if (Physics.Raycast(origin, Vector3.down, out hit, rayLength))
+        {
+            if (hit.collider.gameObject.CompareTag("Water"))
+            {
+                isInWater = true;
+                isGrounded = false;
+                jumpCount = 1;
+            }
+            else if (hit.collider.gameObject.CompareTag("Ground"))
+            {
+                isGrounded = true;
+                isInWater = false;
+            } 
+        }
+            else // Midair
+        {
+            isGrounded = false;
+            isInWater = false;
+        }
+
+        Debug.DrawRay(origin, Vector3.down * rayLength, Color.red);
     }
 
     // Plays the audio clip of a specific state that a player is in. Preferable for this to be assigned in the Update

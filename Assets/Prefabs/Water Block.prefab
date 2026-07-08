@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: 1979486390057338334}
   m_Layer: 0
   m_Name: Water Block
-  m_TagString: Water
+  m_TagString: Big Water
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0

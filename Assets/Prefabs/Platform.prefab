@@ -13,10 +13,10 @@ GameObject:
   - component: {fileID: 1188156350645424359}
   - component: {fileID: 6673541730704792306}
   - component: {fileID: 7317380227706959282}
-  - component: {fileID: 8335802658400902359}
+  - component: {fileID: 4539873381521548559}
   m_Layer: 0
   m_Name: Platform
-  m_TagString: Untagged
+  m_TagString: Water
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -11589,7 +11589,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 646
+  m_VersionIndex: 649
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -11675,8 +11675,8 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8108427731551184473}
   m_Mesh: {fileID: 0}
---- !u!64 &8335802658400902359
-MeshCollider:
+--- !u!65 &4539873381521548559
+BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -11693,10 +11693,9 @@ MeshCollider:
   m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
-  serializedVersion: 5
-  m_Convex: 0
-  m_CookingOptions: 30
-  m_Mesh: {fileID: 0}
+  serializedVersion: 3
+  m_Size: {x: 4, y: 1, z: 4}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1001 &86263570026170960
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -11765,7 +11764,8 @@ PrefabInstance:
       propertyPath: m_ConstrainProportionsScale
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 8602976732410720994, guid: 17a94ac212a5f874eb320c41699e683e, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []

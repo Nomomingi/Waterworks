@@ -9,6 +9,7 @@ public class ThrowState : PlayerBaseState
     {
         GameObject.Destroy(_player.newHead); // Want to make sure that there is no data carried over
         _player.newHead = GameObject.Instantiate(_player.head, _player.cameraPivot.transform.position, _player.head.gameObject.transform.rotation);
+       _player.newHead.tag = "Player";
        _player.headDetector = _player.newHead.GetOrAddComponent<HeadDetector>();
        _player.headDetector.player = _player;
 
