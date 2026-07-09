@@ -15,7 +15,7 @@ public class AimState : PlayerBaseState
 
     public override void Update()
     {
-        if (!(_player.isInWater && _player.isGrounded) && (_player.isAiming)) { ControlTime(true); } // In other words, you are midair 
+        if (!(_player.isInWater || _player.isGrounded) && (_player.isAiming)) { ControlTime(true); } // In other words, you are midair 
         else { ControlTime(false); }
 
         if (_player.isInWater) {
@@ -27,7 +27,7 @@ public class AimState : PlayerBaseState
             } 
             else if (_player.isJumping && _player.jumpCount > 0) { _player.TransitionTo(new JumpState(_player)); }
             else if (_player.isThrowing) { _player.TransitionTo(new ThrowState(_player)); }
-        } else if (!(_player.isInWater && _player.isGrounded))
+        } else if (!(_player.isInWater || _player.isGrounded))
         {
             if (_player.isThrowing) { _player.TransitionTo(new ThrowState(_player)); }
         }
@@ -70,12 +70,14 @@ public class AimState : PlayerBaseState
             _player.head.gameObject.transform.rotation = Quaternion.Slerp(_player.head.gameObject.transform.rotation, rotation * offset, _player.bodyRotationSpeed * Time.fixedDeltaTime);
         }
 
-        //SimulateTrajectory(_player.headPivot.transform.position, (_player.cameraObject.transform.forward * _player.throwDistance) + (_player.cameraObject.transform.up * _player.throwHeight));
+        SimulateTrajectory(_player.headPivot.transform.position, (_player.cameraObject.transform.forward * _player.throwDistance) + (_player.cameraObject.transform.up * _player.throwHeight));
     }
 
     void SimulateTrajectory(Vector3 startPos, Vector3 velocity)
     {
+        _player.lineRenderer.enabled = true;
         _player.lineRenderer.positionCount = _player.maxPhysicsFramesIterations;
+        
         Vector3 simPos = startPos;
         Vector3 simVelocity = velocity;
         Vector3 gravity = _player.throwGravity; 
@@ -87,6 +89,7 @@ public class AimState : PlayerBaseState
             simVelocity += gravity * Time.fixedDeltaTime;
             simPos += simVelocity * Time.fixedDeltaTime;
         }
+    
     }
 
     // Slows/Speesd the gamespeed to a crawl to make it easier for shots to happen when the player is in the air.
@@ -112,5 +115,6 @@ public class AimState : PlayerBaseState
     {
        _player.SetGravity(_player.ordinaryGravity);
        ControlTime(false);
+        _player.lineRenderer.enabled = false;
     }
 }

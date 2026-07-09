@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.CompilerServices;
 using Unity.Cinemachine;
 using Unity.Collections;
 using Unity.VisualScripting;
@@ -18,7 +19,6 @@ public class PlayerController : MonoBehaviour
     [NonSerialized] public CapsuleCollider capsuleCollider;
     public CinemachineCamera cinemachineCamera; // For targetting in the throwstate
     public Transform bone; // For the head
-    private AudioSource audioSource;
 
     [Header("Movement")]
     [Space]
@@ -50,26 +50,6 @@ public class PlayerController : MonoBehaviour
     public float cayoteTimer = 0;
     public float maxCayoteTime = 0.5f;
 
-    [Space] 
-    [Header("Sound Clips")]
-    public AudioClip movingSound;
-    public AudioClip jumpSound;
-    public AudioClip descentSound;
-
-    public AudioClip landedSound;
-
-    public AudioClip skullLeavingSound;
-
-    public AudioClip skullSuccessfulLandSound;
-
-    public AudioClip skullHitSound;
-
-    public AudioClip slideSound;
-    public AudioClip deathSound;
-
-    public AudioClip reviveSound;
-    public AudioClip successSound;
-    public AudioClip skullFlyingSound;
 
     [Space]
     [Header("Gravity")]
@@ -85,7 +65,7 @@ public class PlayerController : MonoBehaviour
     public GameObject newHead;
     public LineRenderer lineRenderer;
     public int maxPhysicsFramesIterations = 100;
-
+    public float tileMultiplier = 2f;
     public HeadDetector headDetector; 
     public Rigidbody newHeadRigidBody;
     public Collider newHeadCollider;
@@ -96,6 +76,7 @@ public class PlayerController : MonoBehaviour
     public PhysicsMaterial bodyPhysicsMaterial;
     public GameObject cameraPivot;
     public CinemachineController cinemachineControllerScript;
+    public int hitCount = 3; // The number of hits before the head breaks. 
 
     [Space]
     [Header("Slow down time")]
@@ -111,6 +92,7 @@ public class PlayerController : MonoBehaviour
     public float deathTimer = 0;
     public float maxDeathTime = 1f;
     public Boolean hasActuallyDied = false;
+    public Boolean isInvincible = false;
 
 
     [Space]
@@ -142,13 +124,30 @@ public class PlayerController : MonoBehaviour
     public LayerMask groundLayer;
     public float rayLength = 0.3f;
 
+    [Space]
+    [Header("Sounds")]
+    public AudioSource audioSource;
+
+    [Space]
+    [Header("One Shots")]
+    public AudioClip jumpSound;
+    public AudioClip landedSound;
+    public AudioClip skullLeavingSound;
+    public AudioClip skullSuccessfulLandSound;
+    public AudioClip skullHitSound;
+
+    [Space]
+    [Header("Continuous")]
+    public AudioClip skullFlyingSound;
+    public AudioClip movingSound;
+    public AudioClip descentSound;
+
     private void Awake()
     {
         rigidBody = GetComponent<Rigidbody>();
         headRigidBody = head.GetComponent<Rigidbody>();
         playerConstantForce = GetComponent<ConstantForce>();
         capsuleCollider = GetComponent<CapsuleCollider>();
-        audioSource = GetComponent<AudioSource>();
         lineRenderer = GetComponent<LineRenderer>();
         
         cinemachineControllerScript = cameraObject.GetComponent<CinemachineController>();
@@ -171,6 +170,11 @@ public class PlayerController : MonoBehaviour
     {
         // Start in the Idle state
         TransitionTo(new IdleState(this));
+        lineRenderer.enabled = false;
+    }
+
+    void OnEnable()
+    {
         
     }
 
@@ -186,36 +190,23 @@ public class PlayerController : MonoBehaviour
     {
         // Always read raw input here so all states have fresh data
         isMoving = moveAction.IsPressed();
-        isJumping = jumpAction.WasPressedThisFrame();
-        //isSliding = slidingAction.IsPressed();
+        if (PlayerAbilities.isJumpFound) { isJumping = jumpAction.WasPressedThisFrame(); } 
         isPotentialJumping = slidingAction.WasPressedThisFrame();
-        isAiming = aimAction.IsPressed();
-        isThrowing = throwAction.WasPressedThisFrame();
-        isDead = isGrounded && !isInWater;
-
-        if (isDead)
-        {
-            deathTimer += Time.deltaTime;
-            if (deathTimer >= maxDeathTime) { DisableActions(); Debug.Log("You died!"); }
-        } else
-        {
-            deathTimer = 0;
+        if (PlayerAbilities.isThrowFound) {
+            isAiming = aimAction.IsPressed();
+            isThrowing = throwAction.WasPressedThisFrame();
         }
         
-
-
         CheckGroundCollider();
 
         Vector2 moveVector = moveAction.ReadValue<Vector2>();
         inputDirection = new Vector3(moveVector.x, 0, moveVector.y);
 
-        if (bigWater)
+        if (bigWater) // This would ideally move somewhere else
         {
             rigidBody.AddForce(transform.up , ForceMode.Force );
         }
         
-
-        // So that the head follows the body for the most part
         
 
         // Delegate the rest to the current state
@@ -356,32 +347,28 @@ public class PlayerController : MonoBehaviour
     }
 
     // Plays the audio clip of a specific state that a player is in. Preferable for this to be assigned in the Update
-    // or Enter methods for a state. 
-    public void PlayAudioClip(AudioClip clip, Boolean condition, Boolean canInterrupt, float minPitch, float maxPitch, float volume, float fadeDuration)
-    {
-        if (canInterrupt)
+        // or Enter methods for a state. 
+        public void PlayAudioClip(AudioClip clip, float minPitch, float maxPitch, float volume)
         {
-            audioSource.clip = clip;
-        }
-        if (condition && !audioSource.isPlaying){
+            audioSource.loop = true;
             audioSource.clip = clip;
             audioSource.pitch = UnityEngine.Random.Range(minPitch, maxPitch);
             audioSource.volume = volume;
-            audioSource.Play();  
-        } 
-        else if (condition && audioSource.isPlaying)
+            audioSource.Play();
+        }
+
+        public void StopAudioClip()
         {
-            audioSource.volume = Mathf.MoveTowards(audioSource.volume, volume, fadeDuration * Time.deltaTime);
+            audioSource.loop = false;
+            audioSource.Stop();
         }
-        else if (!condition && audioSource.isPlaying)
-        {   
-            audioSource.volume = Mathf.MoveTowards(audioSource.volume, 0, fadeDuration * Time.deltaTime);
-            if (Mathf.Approximately(audioSource.volume, 0.01f))
-            {
-                audioSource.Stop();
-            }  
+        public void PlayOneShot(AudioClip clip, float minPitch, float maxPitch, float volume)
+        {
+            audioSource.pitch = UnityEngine.Random.Range(minPitch, maxPitch);
+            audioSource.volume = volume;
+            audioSource.PlayOneShot(clip);
         }
-    }
+
 
     /* void OnDrawGizmosSelected()
     {

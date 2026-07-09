@@ -7,19 +7,21 @@ public class MoveState : PlayerBaseState
     public override void Enter()
     {
         _player.SetGravity(_player.ordinaryGravity);
+        _player.PlayAudioClip(_player.movingSound, 0.8f, 1.3f, 1);
     }
 
     public override void Update()
     {
-        _player.PlayAudioClip(_player.movingSound, _player.isMoving, false, 0.9f, 1.1f, 1, 10);
+       
         if (_player.isInWater) {
             if (_player.isJumping  && _player.jumpCount > 0) { _player.TransitionTo(new JumpState(_player)); }
-            if (_player.isAiming) { _player.TransitionTo(new AimState(_player)); }
-            if (_player.isSliding) { _player.TransitionTo(new SlidingState(_player)); }
-        } else if (!(_player.isInWater && _player.isGrounded))
+            else if (_player.isAiming) { _player.TransitionTo(new AimState(_player)); }
+            else if (!_player.isMoving) { _player.TransitionTo(new IdleState(_player)); }
+        } else if (!(_player.isInWater))
         {
             _player.cayoteTimer += Time.deltaTime;
             if (_player.cayoteTimer <= _player.maxCayoteTime && _player.isJumping && _player.jumpCount > 0 ) { _player.TransitionTo(new JumpState(_player)); }
+            else if (_player.cayoteTimer > _player.maxCayoteTime) { _player.TransitionTo(new JumpMoveState(_player)); }
 
         } // You aer inair. This is cayote time.
     }
@@ -54,6 +56,7 @@ public class MoveState : PlayerBaseState
 
     public override void Exit()
     {
+        _player.StopAudioClip();
         _player.SetGravity(_player.ordinaryGravity);
         _player.cayoteTimer = 0f; 
     }

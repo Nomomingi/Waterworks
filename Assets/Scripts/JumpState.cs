@@ -8,8 +8,8 @@ public class JumpState : PlayerBaseState
 
     public override void Enter()
     {
+        _player.PlayOneShot(_player.jumpSound, 0.9f, 1.2f, 0.85f);
         _player.jumpCount --;
-        _player.PlayAudioClip(_player.jumpSound, _player.isJumping, true, 0.9f, 1.1f, 1, 10);
         Vector3 force = _player.transform.up;
         force *= _player.jumpForce;
         _player.rigidBody.AddForce(force, ForceMode.Impulse);

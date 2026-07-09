@@ -15,11 +15,12 @@ public class HeadDetector : MonoBehaviour
     {
         if (collision.gameObject.CompareTag("Ground") || collision.gameObject.CompareTag("Wall"))
         {
-            player.PlayAudioClip(player.skullHitSound, true, true, 1, 1.3f, 2, 10);
+            player.hitCount --;
+            AudioSource.PlayClipAtPoint(player.skullHitSound, player.newHead.transform.position, 1);
         } else 
         if (collision.gameObject.CompareTag("Water"))
-        {
-            
+        { 
+            AudioSource.PlayClipAtPoint(player.skullSuccessfulLandSound, player.cameraObject.transform.position, 2);
             contactPoint = collision.collider.ClosestPoint(transform.position);
             validPositionFound = true;
             TeleportPlayer(1);
@@ -31,7 +32,6 @@ public class HeadDetector : MonoBehaviour
     {
         if (other.gameObject.CompareTag("Water"))
         {
-            player.PlayAudioClip(player.skullSuccessfulLandSound, true, true, 1, 1.3f, 2, 10);
             contactPoint = other.ClosestPoint(transform.position);
             validPositionFound = true;
             TeleportPlayer(1);
@@ -44,4 +44,11 @@ public class HeadDetector : MonoBehaviour
         Vector3 pos = new Vector3(contactPoint.x, contactPoint.y + offset, contactPoint.z);
         player.transform.position = pos;
     }
+
+    public void PlayOneShot(AudioClip clip, float minPitch, float maxPitch, float volume)
+        {
+            player.audioSource.pitch = UnityEngine.Random.Range(minPitch, maxPitch);
+            player.audioSource.volume = volume;
+            player.audioSource.PlayOneShot(clip);
+        }
 }

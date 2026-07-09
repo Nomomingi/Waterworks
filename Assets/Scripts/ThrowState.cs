@@ -32,8 +32,15 @@ public class ThrowState : PlayerBaseState
 
         Physics.IgnoreCollision(_player.newHeadCollider, _player.capsuleCollider);
         _player.newHeadConstantForce.force = _player.throwGravity;
-        _player.PlayAudioClip(_player.skullLeavingSound, true, true, 1, 1.5f, 5, 10);
+        _player.isInvincible = true;
+
+        _player.PlayOneShot(_player.skullLeavingSound, 0.9f, 1.3f, 1);
         
+        Renderer[] renderers = _player.GetComponentsInChildren<Renderer>(); // To set the player as invisible.
+        foreach (Renderer r in renderers)
+        {
+            r.enabled = false;
+        }        
     }
 
     public override void Update()

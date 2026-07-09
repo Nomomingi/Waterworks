@@ -21,14 +21,13 @@ public class JumpMoveState : PlayerBaseState
             _player.SetGravity(currentAmount);
         }
 
-        // Coyote time
-    
         if (_player.isInWater) {
             if (_player.isMoving) {_player.TransitionTo(new MoveState(_player));}
             else if (_player.isAiming) { _player.TransitionTo(new AimState(_player));}
-            else { _player.TransitionTo(new IdleState(_player));}   
+            else { _player.TransitionTo(new IdleState(_player));} 
         } else if (_player.isAiming) { _player.TransitionTo(new AimState(_player)); }
-        else if (_player.isPotentialJumping) { _player.TransitionTo (new PotentialJumpState(_player)); }
+        else if (_player.isPotentialJumping && PlayerAbilities.isMassiveJumpFound) { _player.TransitionTo (new PotentialJumpState(_player)); }
+        
     }
 
     public override void FixedUpdate()
@@ -63,6 +62,6 @@ public class JumpMoveState : PlayerBaseState
     {
         _player.SetGravity(_player.jumpDescentGravity);
         currentAmount = 0; // Kinda unnecessary; the code creates a new currentAmount each time.
-        _player.PlayAudioClip(_player.landedSound, true, true, 0.7f, 1.3f, 2, 10);
+        AudioSource.PlayClipAtPoint(_player.landedSound, _player.transform.position, 1);
     }
 }

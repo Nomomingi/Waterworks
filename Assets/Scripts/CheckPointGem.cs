@@ -10,7 +10,7 @@ public class CheckPointGem : MonoBehaviour
     void Start()
     {
         inputAction = InputSystem.actions.FindAction("Interact");
-
+        
     }
 
     void Update()
